@@ -1,12 +1,54 @@
 // _____________________________________________________ Classes:
 
-class Map {}
+class Map {
+  constructor(staticThings, dynamicThings, bomberMan) {
+    this.staticThings = staticThings;
+    this.dynamicThings = dynamicThings;
+    this.bomberMan = bomberMan;
+    this.bomb = [];
+  }
+}
 
-class BomberMan {}
-class Enemy {}
-class Wall {}
-class Block {}
-class Bomb {}
+// +++++++++++++++++++++++++
+class BomberMan {
+  constructor() {
+    this.coordinate = {};
+    this.chance = {};
+    this.weapons = {};
+  }
+}
+// +++++++++++++++++++++++++
+
+class Enemy {
+  constructor(coordinate) {
+    this.coordinate = coordinate;
+  }
+}
+// +++++++++++++++++++++++++
+
+class Wall {
+  constructor(coordinate) {
+    this.coordinate = coordinate;
+    this.haveKey = false;
+  }
+}
+// +++++++++++++++++++++++++
+
+class Block {
+  constructor(coordinate) {
+    this.coordinate = coordinate;
+  }
+}
+// +++++++++++++++++++++++++
+
+class Bomb {
+  constructor(coordinate, power, time) {
+    this.coordinate = coordinate;
+    this.powerExplosion = power;
+    this.remainTime = time;
+  }
+}
+// +++++++++++++++++++++++++
 
 // _____________________________________________________ Run:
 document.addEventListener("DOMContentLoaded", () => {
