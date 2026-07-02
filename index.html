@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scrollbar-none">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,32 +7,34 @@
         <title>bomber-man</title>
     </head>
     <body
-        class="w-screen h-screen bg-slate-900 flex flex-row justify-center items-center"
+        class="w-full min-h-screen mt-2 bg-slate-900 flex flex-row justify-center items-center"
     >
         <div
             id="app"
             class="w-250 h-250 flex flex-col justify-around items-center bg-slate-950"
         >
             <header
-                class="w-10/12 h-40 flex flex-row justify-around items-center bg-stone-900 rounded-4xl"
+                class="w-10/12 h-40 flex flex-col justify-around items-center bg-stone-900 rounded-4xl"
             >
-                <button
-                    id="stop-btn"
-                    class="w-36 h-14 bg-red-400 hover:bg-red-500 hover:cursor-pointer text-orange-950 rounded-lg"
-                >
-                    Stop
-                </button>
-
                 <h1 class="w-auto h-auto text-amber-50 text-5xl font-bold">
                     Bomber Man
                 </h1>
-
-                <button
-                    id="start-btn"
-                    class="w-36 h-14 rounded-lg bg-teal-950 hover:bg-teal-900 hover:cursor-pointer text-amber-100"
+                <div
+                    class="w-8/12 h-14 flex flex-row justify-around items-center"
                 >
-                    Start
-                </button>
+                    <button
+                        id="stop-btn"
+                        class="w-36 h-14 rounded-lg bg-red-500 hover:bg-red-400 hover:cursor-pointer text-amber-100 transition-colors duration-200"
+                    >
+                        Stop
+                    </button>
+                    <button
+                        id="start-btn"
+                        class="w-36 h-14 rounded-lg bg-teal-950 hover:bg-teal-900 hover:cursor-pointer text-amber-100 transition-colors duration-200"
+                    >
+                        Start
+                    </button>
+                </div>
             </header>
 
             <main
