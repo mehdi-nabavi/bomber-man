@@ -38,13 +38,19 @@
             </header>
 
             <main
-                class="w-200 h-200 bg-gray-900 rounded-4xl flex flex-row justify-center items-center"
+                class="w-200 h-200 relative bg-gray-900 rounded-4xl flex flex-row justify-center items-center"
             >
                 <canvas
-                    id="map"
-                    width="600px"
-                    height="600px"
-                    class="bg-amber-50 border-4 border-orange-800 rounded-lg"
+                    id="static-map"
+                    width="650px"
+                    height="650px"
+                    class="bg-amber-50 border-4 border-orange-800 rounded-lg absolute z-10"
+                ></canvas>
+                <canvas
+                    id="dynamic-map"
+                    width="650px"
+                    height="650px"
+                    class="bg-transparent border-4 border-orange-800 rounded-lg absolute z-20"
                 ></canvas>
             </main>
         </div>
