@@ -105,29 +105,36 @@ class Map {
 
       // debugger;
       if (!element.banDirs.includes(element.direction)) {
-        this.beMove(element);
+        this.beMove(element, 5);
       } else {
         this.selectDirection(element);
       }
     });
+    if (this.bomberMan.direction !== "") {
+      console.log(this.bomberMan);
+      this.isBan(this.bomberMan);
+      if (!this.bomberMan.banDirs.includes(this.bomberMan.direction)) {
+        this.beMove(this.bomberMan, 10);
+      }
+    }
   }
 
-  beMove(element) {
+  beMove(element, stepSize) {
     if (element.direction === "up") {
       for (let key in element.coordinate) {
-        element.coordinate[key].y -= 10;
+        element.coordinate[key].y -= stepSize;
       }
     } else if (element.direction === "right") {
       for (let key in element.coordinate) {
-        element.coordinate[key].x += 10;
+        element.coordinate[key].x += stepSize;
       }
     } else if (element.direction === "down") {
       for (let key in element.coordinate) {
-        element.coordinate[key].y += 10;
+        element.coordinate[key].y += stepSize;
       }
     } else if (element.direction === "left") {
       for (let key in element.coordinate) {
-        element.coordinate[key].x -= 10;
+        element.coordinate[key].x -= stepSize;
       }
     }
   }
@@ -306,7 +313,7 @@ class BomberMan {
     this.coordinate = coordinate;
     this.chance = chance;
     this.weapons = {};
-    this.direction = null;
+    this.direction = "";
     this.banDirs = [];
   }
 }
@@ -493,9 +500,27 @@ document.addEventListener("DOMContentLoaded", () => {
     map.renderStaticItems(staticMapCtx);
     map.renderDynamicItems(dynamicMapCtx);
 
+    document.addEventListener("keyup", (event) => {
+      event.preventDefault();
+      map.bomberMan.direction = "";
+    });
+
+    document.addEventListener("keydown", (event) => {
+      event.preventDefault();
+      if (event.key === "ArrowUp") map.bomberMan.direction = "up";
+      if (event.key === "ArrowRight") map.bomberMan.direction = "right";
+      if (event.key === "ArrowDown") map.bomberMan.direction = "down";
+      if (event.key === "ArrowLeft") map.bomberMan.direction = "left";
+    });
+    document.addEventListener("keyup", (event) => {
+      event.preventDefault();
+      map.bomberMan.direction = "";
+      keyIsDown = false;
+    });
+
     const interval = setInterval(() => {
       map.move();
       map.renderDynamicItems(dynamicMapCtx);
-    }, 125);
+    }, 75);
   };
 });
