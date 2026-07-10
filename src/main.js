@@ -90,9 +90,11 @@ class Map {
   // +++++++++++++++++++++++++++
 
   renderDynamicItems(mapCtx) {
-    console.log(mapCtx);
-    console.log(this.bomberMan);
+    this.clearBoom(mapCtx);
     this.fillTracer(mapCtx, { fill: "black" }, this.bomberMan.coordinate);
+    this.enemies.map((element) => {
+      this.fillTracer(mapCtx, { fill: "red" }, element.coordinate);
+    });
   }
 }
 
@@ -210,6 +212,45 @@ class Creator {
     const bombMan = new BomberMan(coordinate, 3, {});
     return bombMan;
   }
+
+  // ===============
+
+  enemies(number, existItems) {
+    const enemies = [];
+    let state = true;
+    for (let n = 0; n < number; n++) {
+      state = true;
+      while (state) {
+        const x = this.getRandomNum(4, 13);
+        const y = this.getRandomNum(4, 13);
+        const indexItem = existItems.findIndex((element) => {
+          return (
+            x * 50 === element.coordinate.p1.x &&
+            y * 50 === element.coordinate.p1.y
+          );
+        });
+        const existIndex = enemies.findIndex((element) => {
+          return (
+            x * 50 === element.coordinate.p1.x &&
+            y * 50 === element.coordinate.p1.y
+          );
+        });
+        if (indexItem === -1 && existIndex === -1) {
+          const xCoordinate = x * 50;
+          const yCoordinate = y * 50;
+          const coordinate = {
+            p1: { x: xCoordinate, y: yCoordinate },
+            p2: { x: xCoordinate + 50, y: yCoordinate },
+            p3: { x: xCoordinate + 50, y: yCoordinate + 50 },
+            p4: { x: xCoordinate, y: yCoordinate + 50 },
+          };
+          enemies.push(new Enemy(coordinate));
+          state = false;
+        }
+      }
+    }
+    return enemies;
+  }
 }
 // _____________________________________________________ Run:
 document.addEventListener("DOMContentLoaded", () => {
@@ -239,12 +280,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const dynamicMapCtx = dynamicBoom.getContext("2d");
 
     const creator = new Creator();
-    const map = new Map(
-      creator.blocks(),
-      creator.walls(26),
-      [],
-      creator.bombMan(),
-    );
+    const blocks = creator.blocks();
+    const walls = creator.walls(26);
+    const bombMan = creator.bombMan();
+    const enemies = creator.enemies(5, [...blocks, ...walls]);
+    const map = new Map(blocks, walls, enemies, bombMan);
     map.renderStaticItems(staticMapCtx);
     map.renderDynamicItems(dynamicMapCtx);
   };
