@@ -96,6 +96,208 @@ class Map {
       this.fillTracer(mapCtx, { fill: "red" }, element.coordinate);
     });
   }
+
+  // +++++++++++++++++++++++++++
+
+  move() {
+    this.enemies.map((element) => {
+      this.isBan(element);
+
+      // debugger;
+      if (!element.banDirs.includes(element.direction)) {
+        this.beMove(element);
+      } else {
+        this.selectDirection(element);
+      }
+    });
+  }
+
+  beMove(element) {
+    if (element.direction === "up") {
+      for (let key in element.coordinate) {
+        element.coordinate[key].y -= 10;
+      }
+    } else if (element.direction === "right") {
+      for (let key in element.coordinate) {
+        element.coordinate[key].x += 10;
+      }
+    } else if (element.direction === "down") {
+      for (let key in element.coordinate) {
+        element.coordinate[key].y += 10;
+      }
+    } else if (element.direction === "left") {
+      for (let key in element.coordinate) {
+        element.coordinate[key].x -= 10;
+      }
+    }
+  }
+
+  // ====================
+  getRandomNum(min, max) {
+    return Math.floor(Math.random() * (max - min) + min);
+  }
+  selectDirection(element) {
+    while (true) {
+      const randNum = this.getRandomNum(1, 5);
+      if (randNum === 1 && element.direction !== "up") {
+        element.direction = "up";
+        break;
+      } else if (randNum === 2 && element.direction !== "right") {
+        element.direction = "right";
+        break;
+      } else if (randNum === 3 && element.directon !== "down") {
+        element.direction = "down";
+        break;
+      } else if (randNum === 4 && element.direction !== "left") {
+        element.direction = "left";
+        break;
+      }
+    }
+  }
+  // ====================
+  isBan(element) {
+    element.banDirs = [];
+    // Check up:
+    this.checkUp(element);
+
+    // Check right:
+    this.checkRight(element);
+
+    // Check down:
+    this.checkDown(element);
+
+    // Check left:
+    this.checkLeft(element);
+  }
+  // =============================================================================
+  // =============================================================================
+  // =============================================================================
+  checkUp(element) {
+    const p1El = element.coordinate.p1;
+    const p2El = element.coordinate.p2;
+    if (p1El.y === 0) {
+      element.banDirs.push("up");
+    } else {
+      const indexBlock = this.blocks.findIndex((element) => {
+        return (
+          (p1El.x < element.coordinate.p3.x &&
+            p1El.x >= element.coordinate.p4.x &&
+            p1El.y === element.coordinate.p4.y) ||
+          (p2El.x < element.coordinate.p3.x &&
+            p2El.x > element.coordinate.p4.x &&
+            p2El.y === element.coordinate.p4.y)
+        );
+      });
+      const indexWall = this.walls.findIndex((element) => {
+        return (
+          (p1El.x < element.coordinate.p3.x &&
+            p1El.x >= element.coordinate.p4.x &&
+            p1El.y === element.coordinate.p4.y) ||
+          (p2El.x < element.coordinate.p3.x &&
+            p2El.x > element.coordinate.p4.x &&
+            p2El.y === element.coordinate.p4.y)
+        );
+      });
+      if (indexBlock > -1 || indexWall > -1) {
+        element.banDirs.push("up");
+      }
+    }
+  }
+  // =============================================================================
+  checkRight(element) {
+    const p2El = element.coordinate.p2;
+    const p3El = element.coordinate.p3;
+    if (p2El.x === 650) {
+      element.banDirs.push("right");
+    } else {
+      const indexBlock = this.blocks.findIndex((element) => {
+        return (
+          (p2El.y < element.coordinate.p4.y &&
+            p2El.y >= element.coordinate.p1.y &&
+            p2El.x === element.coordinate.p1.x) ||
+          (p3El.y < element.coordinate.p4.y &&
+            p3El.y > element.coordinate.p1.y &&
+            p3El.x === element.coordinate.p4.x)
+        );
+      });
+      const indexWall = this.walls.findIndex((element) => {
+        return (
+          (p2El.y < element.coordinate.p4.y &&
+            p2El.y >= element.coordinate.p1.y &&
+            p2El.x === element.coordinate.p4.x) ||
+          (p3El.y < element.coordinate.p4.y &&
+            p3El.y > element.coordinate.p1.y &&
+            p3El.x === element.coordinate.p4.x)
+        );
+      });
+      if (indexBlock > -1 || indexWall > -1) {
+        element.banDirs.push("right");
+      }
+    }
+  }
+  // =============================================================================
+  checkDown(element) {
+    const p3El = element.coordinate.p3;
+    const p4El = element.coordinate.p4;
+    if (p3El.y === 650) {
+      element.banDirs.push("down");
+    } else {
+      const indexBlock = this.blocks.findIndex((element) => {
+        return (
+          (p3El.x <= element.coordinate.p2.x &&
+            p3El.x > element.coordinate.p1.x &&
+            p3El.y === element.coordinate.p1.y) ||
+          (p4El.x < element.coordinate.p2.x &&
+            p4El.x > element.coordinate.p1.x &&
+            p4El.y === element.coordinate.p1.y)
+        );
+      });
+      const indexWall = this.walls.findIndex((element) => {
+        return (
+          (p3El.x <= element.coordinate.p2.x &&
+            p3El.x > element.coordinate.p1.x &&
+            p3El.y === element.coordinate.p1.y) ||
+          (p4El.x < element.coordinate.p2.x &&
+            p4El.x > element.coordinate.p1.x &&
+            p4El.y === element.coordinate.p1.y)
+        );
+      });
+      if (indexBlock > -1 || indexWall > -1) element.banDirs.push("down");
+    }
+  }
+  // =============================================================================
+  checkLeft(element) {
+    const p1El = element.coordinate.p1;
+    const p4El = element.coordinate.p4;
+    if (p1El.x === 0) {
+      element.banDirs.push("left");
+    } else {
+      const indexBlock = this.blocks.findIndex((element) => {
+        return (
+          (p1El.y < element.coordinate.p3.y &&
+            p1El.y > element.coordinate.p2.y &&
+            p1El.x === element.coordinate.p2.x) ||
+          (p4El.y <= element.coordinate.p3.y &&
+            p4El.y > element.coordinate.p2.y &&
+            p4El.x === element.coordinate.p2.x)
+        );
+      });
+      const indexWall = this.walls.findIndex((element) => {
+        return (
+          (p1El.y < element.coordinate.p3.y &&
+            p1El.y > element.coordinate.p2.y &&
+            p1El.x === element.coordinate.p2.x) ||
+          (p4El.y <= element.coordinate.p3.y &&
+            p4El.y > element.coordinate.p2.y &&
+            p4El.x === element.coordinate.p2.x)
+        );
+      });
+      if (indexBlock > -1 || indexWall > -1) element.banDirs.push("left");
+    }
+  }
+  // =============================================================================
+  // =============================================================================
+  // =============================================================================
 }
 
 // +++++++++++++++++++++++++
@@ -104,6 +306,8 @@ class BomberMan {
     this.coordinate = coordinate;
     this.chance = chance;
     this.weapons = {};
+    this.direction = null;
+    this.banDirs = [];
   }
 }
 // +++++++++++++++++++++++++
@@ -111,6 +315,8 @@ class BomberMan {
 class Enemy {
   constructor(coordinate) {
     this.coordinate = coordinate;
+    this.direction = "up";
+    this.banDirs = [];
   }
 }
 // +++++++++++++++++++++++++
@@ -262,7 +468,6 @@ document.addEventListener("DOMContentLoaded", () => {
     startBtn.removeEventListener("click", startGameHandler);
     console.log("Start Game");
     initGame();
-    playGame();
   };
 
   const stopGameHandler = () => {
@@ -287,7 +492,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const map = new Map(blocks, walls, enemies, bombMan);
     map.renderStaticItems(staticMapCtx);
     map.renderDynamicItems(dynamicMapCtx);
-  };
 
-  const playGame = () => {};
+    const interval = setInterval(() => {
+      map.move();
+      map.renderDynamicItems(dynamicMapCtx);
+    }, 125);
+  };
 });
