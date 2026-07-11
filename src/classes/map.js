@@ -1,0 +1,327 @@
+import Bomb from "./bomb";
+
+
+class Map {
+  constructor(blocks, walls, enemies, bomberMan) {
+    this.blocks = blocks;
+    this.walls = walls;
+    this.enemies = enemies;
+    this.bomberMan = bomberMan;
+    this.bombs = [];
+    this.powerExplosion = 3;
+    this.timeExplosion = 5;
+  }
+
+  //=============================================================================
+  //=============================================================================  Tracing:
+
+
+  fillTracer(ctx, style, coordinates) {
+    for (let key in coordinates) {
+      const element = coordinates[key];
+      if (key === "p1") {
+        ctx.moveTo(element.x, element.y);
+        ctx.beginPath();
+        ctx.lineTo(element.x, element.y);
+      } else {
+        ctx.lineTo(element.x, element.y);
+      }
+    }
+
+    ctx.closePath();
+    ctx.fillStyle = style.fill;
+    ctx.fill();
+
+  }
+
+  circleTracer(ctx, x, y, sideLength, color) {
+      const centerX = x + sideLength / 2;
+      const centerY = y + sideLength / 2;
+      const radius = sideLength / 2;
+
+      ctx.strokeStyle = '#000';
+      ctx.strokeRect(x, y, sideLength, sideLength);
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.closePath();
+
+      ctx.fillStyle = color;
+      ctx.fill();
+  }
+  // ==================
+  // ==================
+  clearBoom(ctx) {
+    ctx.clearRect(0, 0, 650, 650);
+  }
+
+  //=============================================================================
+  //=============================================================================  Rendering:
+  renderStaticItems(mapCtx) {
+    this.clearBoom(mapCtx);
+    this.blocks.map((element) => {
+      this.fillTracer(mapCtx, { fill: "teal" }, element.coordinate);
+    });
+    this.walls.map((element) => {
+      this.fillTracer(mapCtx, { fill: "brown" }, element.coordinate);
+    });
+  }
+  // +++++++++++++++++++++++++++
+
+  renderDynamicItems(mapCtx) {
+    this.clearBoom(mapCtx);
+    this.fillTracer(mapCtx, { fill: "black" }, this.bomberMan.coordinate);
+    this.enemies.map((element) => {
+      this.fillTracer(mapCtx, { fill: "red" }, element.coordinate);
+    });
+
+    if (this.bombs.length > 0) {
+    }
+  }
+
+  renderBombs() {
+    this.clearBoom(this.bombs[0].ctx);
+    this.bombs.map((element) => {
+      const x = element.coordinate.p1.x;
+      const y = element.coordinate.p1.y;
+      const ctx = element.ctx;
+      this.circleTracer(ctx, x, y, 50, "green");
+
+    });
+  }
+
+  //=============================================================================
+  //=============================================================================  Create Bomb:
+
+
+  createBomb(ctx) {
+    const bombManCoordinate = this.bomberMan.coordinate;
+    const x = Math.floor(bombManCoordinate.p1.x / 50) * 50;
+    const y = Math.floor(bombManCoordinate.p1.y / 50) * 50;
+    const bombIndex = this.bombs.findIndex((element) => {
+      return element.coordinate.p1.x === x && element.coordinate.p1.y === y;
+    });
+    if (bombIndex === -1 && this.bombs.length < 3) {
+      const coordinate = {
+        p1: {x: x, y: y},
+        p2: {x: x + 50, y: y},
+        p3: {x: x + 50, y: y + 50},
+        p4: {x: x, y: y + 50},
+      }
+      this.bombs.push(new Bomb(coordinate, this.powerExplosion, this.timeExplosion, ctx));
+    }
+      this.renderBombs();
+  };
+
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Move Mechanism:
+
+  move() {
+    this.enemies.map((element) => {
+      this.isBan(element);
+
+      // debugger;
+      if (!element.banDirs.includes(element.direction)) {
+        this.beMove(element, 5);
+      } else {
+        this.selectDirection(element);
+      }
+    });
+    if (this.bomberMan.direction !== "") {
+      this.isBan(this.bomberMan);
+      if (!this.bomberMan.banDirs.includes(this.bomberMan.direction)) {
+        this.beMove(this.bomberMan, 10);
+      }
+    }
+  }
+
+  beMove(element, stepSize) {
+    if (element.direction === "up") {
+      for (let key in element.coordinate) {
+        element.coordinate[key].y -= stepSize;
+      }
+    } else if (element.direction === "right") {
+      for (let key in element.coordinate) {
+        element.coordinate[key].x += stepSize;
+      }
+    } else if (element.direction === "down") {
+      for (let key in element.coordinate) {
+        element.coordinate[key].y += stepSize;
+      }
+    } else if (element.direction === "left") {
+      for (let key in element.coordinate) {
+        element.coordinate[key].x -= stepSize;
+      }
+    }
+  }
+
+  // ====================
+  getRandomNum(min, max) {
+    return Math.floor(Math.random() * (max - min) + min);
+  }
+  selectDirection(element) {
+    while (true) {
+      const randNum = this.getRandomNum(1, 5);
+      if (randNum === 1 && element.direction !== "up") {
+        element.direction = "up";
+        break;
+      } else if (randNum === 2 && element.direction !== "right") {
+        element.direction = "right";
+        break;
+      } else if (randNum === 3 && element.directon !== "down") {
+        element.direction = "down";
+        break;
+      } else if (randNum === 4 && element.direction !== "left") {
+        element.direction = "left";
+        break;
+      }
+    }
+  }
+  // ====================
+  isBan(element) {
+    element.banDirs = [];
+    // Check up:
+    this.checkUp(element);
+
+    // Check right:
+    this.checkRight(element);
+
+    // Check down:
+    this.checkDown(element);
+
+    // Check left:
+    this.checkLeft(element);
+  }
+  // =============================================================================
+  // =============================================================================
+  // =============================================================================
+  checkUp(element) {
+    const p1El = element.coordinate.p1;
+    const p2El = element.coordinate.p2;
+    if (p1El.y === 0) {
+      element.banDirs.push("up");
+    } else {
+      const indexBlock = this.blocks.findIndex((element) => {
+        return (
+          (p1El.x < element.coordinate.p3.x &&
+            p1El.x >= element.coordinate.p4.x &&
+            p1El.y === element.coordinate.p4.y) ||
+          (p2El.x < element.coordinate.p3.x &&
+            p2El.x > element.coordinate.p4.x &&
+            p2El.y === element.coordinate.p4.y)
+        );
+      });
+      const indexWall = this.walls.findIndex((element) => {
+        return (
+          (p1El.x < element.coordinate.p3.x &&
+            p1El.x >= element.coordinate.p4.x &&
+            p1El.y === element.coordinate.p4.y) ||
+          (p2El.x < element.coordinate.p3.x &&
+            p2El.x > element.coordinate.p4.x &&
+            p2El.y === element.coordinate.p4.y)
+        );
+      });
+      if (indexBlock > -1 || indexWall > -1) {
+        element.banDirs.push("up");
+      }
+    }
+  }
+  // =============================================================================
+  checkRight(element) {
+    const p2El = element.coordinate.p2;
+    const p3El = element.coordinate.p3;
+    if (p2El.x === 650) {
+      element.banDirs.push("right");
+    } else {
+      const indexBlock = this.blocks.findIndex((element) => {
+        return (
+          (p2El.y < element.coordinate.p4.y &&
+            p2El.y >= element.coordinate.p1.y &&
+            p2El.x === element.coordinate.p1.x) ||
+          (p3El.y < element.coordinate.p4.y &&
+            p3El.y > element.coordinate.p1.y &&
+            p3El.x === element.coordinate.p4.x)
+        );
+      });
+      const indexWall = this.walls.findIndex((element) => {
+        return (
+          (p2El.y < element.coordinate.p4.y &&
+            p2El.y >= element.coordinate.p1.y &&
+            p2El.x === element.coordinate.p4.x) ||
+          (p3El.y < element.coordinate.p4.y &&
+            p3El.y > element.coordinate.p1.y &&
+            p3El.x === element.coordinate.p4.x)
+        );
+      });
+      if (indexBlock > -1 || indexWall > -1) {
+        element.banDirs.push("right");
+      }
+    }
+  }
+  // =============================================================================
+  checkDown(element) {
+    const p3El = element.coordinate.p3;
+    const p4El = element.coordinate.p4;
+    if (p3El.y === 650) {
+      element.banDirs.push("down");
+    } else {
+      const indexBlock = this.blocks.findIndex((element) => {
+        return (
+          (p3El.x <= element.coordinate.p2.x &&
+            p3El.x > element.coordinate.p1.x &&
+            p3El.y === element.coordinate.p1.y) ||
+          (p4El.x < element.coordinate.p2.x &&
+            p4El.x > element.coordinate.p1.x &&
+            p4El.y === element.coordinate.p1.y)
+        );
+      });
+      const indexWall = this.walls.findIndex((element) => {
+        return (
+          (p3El.x <= element.coordinate.p2.x &&
+            p3El.x > element.coordinate.p1.x &&
+            p3El.y === element.coordinate.p1.y) ||
+          (p4El.x < element.coordinate.p2.x &&
+            p4El.x > element.coordinate.p1.x &&
+            p4El.y === element.coordinate.p1.y)
+        );
+      });
+      if (indexBlock > -1 || indexWall > -1) element.banDirs.push("down");
+    }
+  }
+  // =============================================================================
+  checkLeft(element) {
+    const p1El = element.coordinate.p1;
+    const p4El = element.coordinate.p4;
+    if (p1El.x === 0) {
+      element.banDirs.push("left");
+    } else {
+      const indexBlock = this.blocks.findIndex((element) => {
+        return (
+          (p1El.y < element.coordinate.p3.y &&
+            p1El.y > element.coordinate.p2.y &&
+            p1El.x === element.coordinate.p2.x) ||
+          (p4El.y <= element.coordinate.p3.y &&
+            p4El.y > element.coordinate.p2.y &&
+            p4El.x === element.coordinate.p2.x)
+        );
+      });
+      const indexWall = this.walls.findIndex((element) => {
+        return (
+          (p1El.y < element.coordinate.p3.y &&
+            p1El.y > element.coordinate.p2.y &&
+            p1El.x === element.coordinate.p2.x) ||
+          (p4El.y <= element.coordinate.p3.y &&
+            p4El.y > element.coordinate.p2.y &&
+            p4El.x === element.coordinate.p2.x)
+        );
+      });
+      if (indexBlock > -1 || indexWall > -1) element.banDirs.push("left");
+    }
+  }
+  // =============================================================================
+  // =============================================================================
+  // =============================================================================
+}
+
+export default Map;

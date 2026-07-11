@@ -1,355 +1,10 @@
-// _____________________________________________________ Classes:
+import Map from "./classes/map";
+import BomberMan from "./classes/bomberMan";
+import Enemy from "./classes/enemy";
+import Wall from "./classes/wall";
+import Block from "./classes/block";
 
-class Map {
-  constructor(blocks, walls, enemies, bomberMan) {
-    this.blocks = blocks;
-    this.walls = walls;
-    this.enemies = enemies;
-    this.bomberMan = bomberMan;
-    this.bomb = [];
-  }
-  // +++++++++++++++++++++++++++
 
-  fillTracer(ctx, style, coordinates) {
-    for (let key in coordinates) {
-      const element = coordinates[key];
-      if (key === "p1") {
-        ctx.moveTo(element.x, element.y);
-        ctx.beginPath();
-        ctx.lineTo(element.x, element.y);
-      } else {
-        ctx.lineTo(element.x, element.y);
-      }
-    }
-
-    // coordinates.map((element, index) => {
-    //   if (index !== 0) {
-    //     ctx.lineTo(element.x, element.y);
-    //   } else {
-    //     ctx.moveTo(element.x, element.y);
-    //     ctx.beginPath();
-    //   }
-    // });
-    ctx.closePath();
-    ctx.fillStyle = style.fill;
-    ctx.fill();
-
-    /*
-    let coordinates = [
-      { x: 100, y: 100 },
-      { x: 150, y: 100 },
-      { x: 150, y: 150 },
-      { x: 100, y: 150 },
-      { x: 100, y: 100 },
-    ];
-    let style = { fill: "yellow" };
-    fillTracer(canCtx, style, coordinates);
-*/
-  }
-  // ==================
-  strokeTracer(ctx, style, coordinates) {
-    ctx.beginPath();
-    coordinates.map((element, index) => {
-      if (index !== 0) {
-        ctx.lineTo(element.x, element.y);
-      } else {
-        ctx.lineTo(element.x, element.y);
-      }
-    });
-    ctx.lineWidth = style.width;
-    ctx.strokeStyle = style.color;
-    ctx.strokeJoin = style.join;
-    ctx.stroke();
-    /*
-    coordinates = [
-      { x: 200, y: 200 },
-      { x: 280, y: 200 },
-      { x: 280, y: 280 },
-      { x: 200, y: 280 },
-      { x: 200, y: 200 },
-    ];
-    style = { width: 1, color: "blue", join: "round" };
-    strokeTracer(canCtx, style, coordinates);
-    */
-  }
-  // ==================
-  clearBoom(ctx) {
-    ctx.clearRect(0, 0, 650, 650);
-  }
-
-  // +++++++++++++++++++++++++++
-  renderStaticItems(mapCtx) {
-    this.clearBoom(mapCtx);
-    this.blocks.map((element) => {
-      this.fillTracer(mapCtx, { fill: "teal" }, element.coordinate);
-    });
-    this.walls.map((element) => {
-      this.fillTracer(mapCtx, { fill: "brown" }, element.coordinate);
-    });
-  }
-  // +++++++++++++++++++++++++++
-
-  renderDynamicItems(mapCtx) {
-    this.clearBoom(mapCtx);
-    this.fillTracer(mapCtx, { fill: "black" }, this.bomberMan.coordinate);
-    this.enemies.map((element) => {
-      this.fillTracer(mapCtx, { fill: "red" }, element.coordinate);
-    });
-  }
-
-  // +++++++++++++++++++++++++++
-
-  move() {
-    this.enemies.map((element) => {
-      this.isBan(element);
-
-      // debugger;
-      if (!element.banDirs.includes(element.direction)) {
-        this.beMove(element, 5);
-      } else {
-        this.selectDirection(element);
-      }
-    });
-    if (this.bomberMan.direction !== "") {
-      console.log(this.bomberMan);
-      this.isBan(this.bomberMan);
-      if (!this.bomberMan.banDirs.includes(this.bomberMan.direction)) {
-        this.beMove(this.bomberMan, 10);
-      }
-    }
-  }
-
-  beMove(element, stepSize) {
-    if (element.direction === "up") {
-      for (let key in element.coordinate) {
-        element.coordinate[key].y -= stepSize;
-      }
-    } else if (element.direction === "right") {
-      for (let key in element.coordinate) {
-        element.coordinate[key].x += stepSize;
-      }
-    } else if (element.direction === "down") {
-      for (let key in element.coordinate) {
-        element.coordinate[key].y += stepSize;
-      }
-    } else if (element.direction === "left") {
-      for (let key in element.coordinate) {
-        element.coordinate[key].x -= stepSize;
-      }
-    }
-  }
-
-  // ====================
-  getRandomNum(min, max) {
-    return Math.floor(Math.random() * (max - min) + min);
-  }
-  selectDirection(element) {
-    while (true) {
-      const randNum = this.getRandomNum(1, 5);
-      if (randNum === 1 && element.direction !== "up") {
-        element.direction = "up";
-        break;
-      } else if (randNum === 2 && element.direction !== "right") {
-        element.direction = "right";
-        break;
-      } else if (randNum === 3 && element.directon !== "down") {
-        element.direction = "down";
-        break;
-      } else if (randNum === 4 && element.direction !== "left") {
-        element.direction = "left";
-        break;
-      }
-    }
-  }
-  // ====================
-  isBan(element) {
-    element.banDirs = [];
-    // Check up:
-    this.checkUp(element);
-
-    // Check right:
-    this.checkRight(element);
-
-    // Check down:
-    this.checkDown(element);
-
-    // Check left:
-    this.checkLeft(element);
-  }
-  // =============================================================================
-  // =============================================================================
-  // =============================================================================
-  checkUp(element) {
-    const p1El = element.coordinate.p1;
-    const p2El = element.coordinate.p2;
-    if (p1El.y === 0) {
-      element.banDirs.push("up");
-    } else {
-      const indexBlock = this.blocks.findIndex((element) => {
-        return (
-          (p1El.x < element.coordinate.p3.x &&
-            p1El.x >= element.coordinate.p4.x &&
-            p1El.y === element.coordinate.p4.y) ||
-          (p2El.x < element.coordinate.p3.x &&
-            p2El.x > element.coordinate.p4.x &&
-            p2El.y === element.coordinate.p4.y)
-        );
-      });
-      const indexWall = this.walls.findIndex((element) => {
-        return (
-          (p1El.x < element.coordinate.p3.x &&
-            p1El.x >= element.coordinate.p4.x &&
-            p1El.y === element.coordinate.p4.y) ||
-          (p2El.x < element.coordinate.p3.x &&
-            p2El.x > element.coordinate.p4.x &&
-            p2El.y === element.coordinate.p4.y)
-        );
-      });
-      if (indexBlock > -1 || indexWall > -1) {
-        element.banDirs.push("up");
-      }
-    }
-  }
-  // =============================================================================
-  checkRight(element) {
-    const p2El = element.coordinate.p2;
-    const p3El = element.coordinate.p3;
-    if (p2El.x === 650) {
-      element.banDirs.push("right");
-    } else {
-      const indexBlock = this.blocks.findIndex((element) => {
-        return (
-          (p2El.y < element.coordinate.p4.y &&
-            p2El.y >= element.coordinate.p1.y &&
-            p2El.x === element.coordinate.p1.x) ||
-          (p3El.y < element.coordinate.p4.y &&
-            p3El.y > element.coordinate.p1.y &&
-            p3El.x === element.coordinate.p4.x)
-        );
-      });
-      const indexWall = this.walls.findIndex((element) => {
-        return (
-          (p2El.y < element.coordinate.p4.y &&
-            p2El.y >= element.coordinate.p1.y &&
-            p2El.x === element.coordinate.p4.x) ||
-          (p3El.y < element.coordinate.p4.y &&
-            p3El.y > element.coordinate.p1.y &&
-            p3El.x === element.coordinate.p4.x)
-        );
-      });
-      if (indexBlock > -1 || indexWall > -1) {
-        element.banDirs.push("right");
-      }
-    }
-  }
-  // =============================================================================
-  checkDown(element) {
-    const p3El = element.coordinate.p3;
-    const p4El = element.coordinate.p4;
-    if (p3El.y === 650) {
-      element.banDirs.push("down");
-    } else {
-      const indexBlock = this.blocks.findIndex((element) => {
-        return (
-          (p3El.x <= element.coordinate.p2.x &&
-            p3El.x > element.coordinate.p1.x &&
-            p3El.y === element.coordinate.p1.y) ||
-          (p4El.x < element.coordinate.p2.x &&
-            p4El.x > element.coordinate.p1.x &&
-            p4El.y === element.coordinate.p1.y)
-        );
-      });
-      const indexWall = this.walls.findIndex((element) => {
-        return (
-          (p3El.x <= element.coordinate.p2.x &&
-            p3El.x > element.coordinate.p1.x &&
-            p3El.y === element.coordinate.p1.y) ||
-          (p4El.x < element.coordinate.p2.x &&
-            p4El.x > element.coordinate.p1.x &&
-            p4El.y === element.coordinate.p1.y)
-        );
-      });
-      if (indexBlock > -1 || indexWall > -1) element.banDirs.push("down");
-    }
-  }
-  // =============================================================================
-  checkLeft(element) {
-    const p1El = element.coordinate.p1;
-    const p4El = element.coordinate.p4;
-    if (p1El.x === 0) {
-      element.banDirs.push("left");
-    } else {
-      const indexBlock = this.blocks.findIndex((element) => {
-        return (
-          (p1El.y < element.coordinate.p3.y &&
-            p1El.y > element.coordinate.p2.y &&
-            p1El.x === element.coordinate.p2.x) ||
-          (p4El.y <= element.coordinate.p3.y &&
-            p4El.y > element.coordinate.p2.y &&
-            p4El.x === element.coordinate.p2.x)
-        );
-      });
-      const indexWall = this.walls.findIndex((element) => {
-        return (
-          (p1El.y < element.coordinate.p3.y &&
-            p1El.y > element.coordinate.p2.y &&
-            p1El.x === element.coordinate.p2.x) ||
-          (p4El.y <= element.coordinate.p3.y &&
-            p4El.y > element.coordinate.p2.y &&
-            p4El.x === element.coordinate.p2.x)
-        );
-      });
-      if (indexBlock > -1 || indexWall > -1) element.banDirs.push("left");
-    }
-  }
-  // =============================================================================
-  // =============================================================================
-  // =============================================================================
-}
-
-// +++++++++++++++++++++++++
-class BomberMan {
-  constructor(coordinate, chance) {
-    this.coordinate = coordinate;
-    this.chance = chance;
-    this.weapons = {};
-    this.direction = "";
-    this.banDirs = [];
-  }
-}
-// +++++++++++++++++++++++++
-
-class Enemy {
-  constructor(coordinate) {
-    this.coordinate = coordinate;
-    this.direction = "up";
-    this.banDirs = [];
-  }
-}
-// +++++++++++++++++++++++++
-
-class Wall {
-  constructor(coordinate) {
-    this.coordinate = coordinate;
-    this.haveKey = false;
-  }
-}
-// +++++++++++++++++++++++++
-
-class Block {
-  constructor(coordinate) {
-    this.coordinate = coordinate;
-  }
-}
-// +++++++++++++++++++++++++
-
-class Bomb {
-  constructor(coordinate, power, time) {
-    this.coordinate = coordinate;
-    this.powerExplosion = power;
-    this.remainTime = time;
-  }
-}
 // +++++++++++++++++++++++++
 class Creator {
   // ===============
@@ -465,6 +120,11 @@ class Creator {
     return enemies;
   }
 }
+
+
+
+
+
 // _____________________________________________________ Run:
 document.addEventListener("DOMContentLoaded", () => {
   const startBtn = document.querySelector("#start-btn");
@@ -474,7 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
     stopBtn.addEventListener("click", stopGameHandler);
     startBtn.removeEventListener("click", startGameHandler);
     console.log("Start Game");
-    initGame();
+    playGame();
   };
 
   const stopGameHandler = () => {
@@ -485,11 +145,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   startBtn.addEventListener("click", startGameHandler);
 
-  const initGame = () => {
+
+  const playGame = () => {
     const staticBoom = document.querySelector("#static-map");
     const dynamicBoom = document.querySelector("#dynamic-map");
+    const bombBoom = document.querySelector("#bomb-map");
     const staticMapCtx = staticBoom.getContext("2d");
     const dynamicMapCtx = dynamicBoom.getContext("2d");
+    const bombMapCtx = bombBoom.getContext("2d");
 
     const creator = new Creator();
     const blocks = creator.blocks();
@@ -499,6 +162,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const map = new Map(blocks, walls, enemies, bombMan);
     map.renderStaticItems(staticMapCtx);
     map.renderDynamicItems(dynamicMapCtx);
+
+    // ______________________________________________________ Listener:
 
     document.addEventListener("keyup", (event) => {
       event.preventDefault();
@@ -512,11 +177,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (event.key === "ArrowDown") map.bomberMan.direction = "down";
       if (event.key === "ArrowLeft") map.bomberMan.direction = "left";
     });
-    document.addEventListener("keyup", (event) => {
+
+    document.addEventListener("keydown", (event) => {
       event.preventDefault();
-      map.bomberMan.direction = "";
-      keyIsDown = false;
-    });
+      if (event.key === " ") {
+        map.createBomb(bombMapCtx);
+      }
+    })
 
     const interval = setInterval(() => {
       map.move();
