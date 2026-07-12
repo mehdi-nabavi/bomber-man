@@ -186,6 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     })
 
+    map.analyseMap();
     const interval = setInterval(() => {
       map.move();
       map.renderDynamicItems();

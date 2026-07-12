@@ -1,4 +1,5 @@
 import Bomb from "./bomb";
+
 class Cell {
   constructor(index,banDirs) {
     this.index = index;
@@ -23,7 +24,24 @@ class Map {
 
   //=============================================================================
   //=============================================================================  Analysing:
+  analyseMap() {
+    for (let x = 0; x < 13; x++) {
+      for (let y = 0; y < 13; y++) {
+        const px = x * 50;
+        const py = y * 50;
+        const coordinate = {
+          p1: { x: px, y: py },
+          p2: { x: px + 50, y: py },
+          p3: { x: px + 50, y: py + 50 },
+          p4: { x: px, y: py + 50 },
+        }
+        const cell = { coordinate: coordinate, banDirs: [] };
+        this.isBan(cell);
 
+        this.mapArr.push(new Cell({ x, y }, cell.banDirs));
+      }
+    }
+  };
   //=============================================================================
   //=============================================================================  Tracing:
 
@@ -93,7 +111,8 @@ class Map {
         if (element.remainTime > 0) {
           element.remainTime--;
         } else {
-        this.bombs.splice(index, 1);
+          this.bombs.splice(index, 1);
+          this.handleExplosion(element);
           this.renderBombs();
         }
       });
@@ -117,8 +136,8 @@ class Map {
 
   createBomb() {
     const bombManCoordinate = this.bomberMan.coordinate;
-    const x = Math.floor(bombManCoordinate.p1.x / 50) * 50;
-    const y = Math.floor(bombManCoordinate.p1.y / 50) * 50;
+    const x = Math.round(bombManCoordinate.p1.x / 50) * 50;
+    const y = Math.round(bombManCoordinate.p1.y / 50) * 50;
     const bombIndex = this.bombs.findIndex((element) => {
       return element.coordinate.p1.x === x && element.coordinate.p1.y === y;
     });
@@ -133,6 +152,160 @@ class Map {
     }
       this.renderBombs();
   };
+
+  // ========================= Handle Explosion:
+
+  handleExplosion(bomb) {
+    const x = bomb.coordinate.p1.x / 50;
+    const y = bomb.coordinate.p1.y / 50;
+    const cell = this.mapArr.find((element) => element.index.x === x && element.index.y === y);
+    if (cell) {
+      const fireArray = this.createFireArray(cell);
+      console.log(fireArray);
+    }
+  };
+
+  createFireArray(cell) {
+    const fireArray = [];
+    const wallDestroy = [];
+    const charRemove = [];
+
+    // ======== Up Way:
+    if (!cell.banDirs.includes("up")) {
+
+      // مشخص کردن خط آتش بمب:
+      for (let i = 1; i < this.powerExplosion + 1; i++) {
+        const newCell = this.mapArr.find((element) => {
+          return (element.index.x === cell.index.x && element.index.y === cell.index.y - i);
+        });
+        fireArray.push(newCell);
+
+// آیا بمبر من در آتش انفجار است
+        const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
+        const yB = Math.round(this.bomberMan.coordinate.p1.y / 50);
+        if (xB === newCell.index.x && yB === newCell.index.y) charRemove.push({char: "BOMBERMAN", element: this.bomberMan});
+// آیا دشمنی در خط آتش انفجار قرار دارد
+        this.enemies.map((element) => {
+          const xE = Math.round(element.coordinate.p1.x / 50);
+          const yE = Math.round(element.coordinate.p1.y / 50);
+          if (xE === newCell.index.x && yE === newCell.index.y) charRemove.push({ char: "ENEMY", element: element });
+        })
+// آیا دیواری در خط آتش انفجار قرار دارد
+        if (newCell.banDirs.includes("up")) {
+          const item = this.walls.find((element) => {
+            const x = element.coordinate.p1.x / 50;
+            const y = element.coordinate.p1.y / 50;
+            return (x === cell.index.x && y === cell.index.y - (i + 1) )
+          })
+          if (item) wallDestroy.push(item);
+          break;
+        }
+
+      }
+    }
+
+    // ======== Right Way:
+    if (!cell.banDirs.includes("right")) {
+
+            // مشخص کردن خط آتش بمب:
+      for (let i = 1; i < this.powerExplosion + 1; i++) {
+        const newCell = this.mapArr.find((element) => {
+          return (element.index.y === cell.index.y && element.index.x === cell.index.x + i);
+        });
+        fireArray.push(newCell);
+
+        // آیا بمبر من در آتش انفجار است
+        const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
+        const yB = Math.round(this.bomberMan.coordinate.p1.y / 50);
+        if (xB === newCell.index.x && yB === newCell.index.y) charRemove.push({char: "BOMBERMAN", element: this.bomberMan});
+        // آیا دشمنی در خط آتش انفجار قرار دارد
+        this.enemies.map((element) => {
+          const xE = Math.round(element.coordinate.p1.x / 50);
+          const yE = Math.round(element.coordinate.p1.y / 50);
+          if (xE === newCell.index.x && yE === newCell.index.y) charRemove.push({ char: "ENEMY", element: element });
+        })
+        // آیا دیواری در خط آتش انفجار قرار دارد
+        if (newCell.banDirs.includes("right")) {
+          const item = this.walls.find((element) => {
+            const x = element.coordinate.p1.x / 50;
+            const y = element.coordinate.p1.y / 50;
+            return (y === cell.index.y && x === cell.index.x + (i + 1) )
+          })
+          if (item) wallDestroy.push(item);
+          break;
+        }
+
+      }
+    }
+
+    // ======== Down Way:
+    if (!cell.banDirs.includes("down")) {
+
+      // مشخص کردن خط آتش بمب
+      for (let i = 1; i < this.powerExplosion + 1; i++) {
+        const newCell = this.mapArr.find((element) => {
+          return (element.index.x === cell.index.x && element.index.y === cell.index.y + i);
+        });
+        fireArray.push(newCell);
+
+        // آیا بمبر من در آتش انفجار است
+        const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
+        const yB = Math.round(this.bomberMan.coordinate.p1.y / 50);
+        if (xB === newCell.index.x && yB === newCell.index.y) charRemove.push({char: "BOMBERMAN", element: this.bomberMan});
+        // آیا دشمنی در خط آتش انفجار قرار دارد
+        this.enemies.map((element) => {
+          const xE = Math.round(element.coordinate.p1.x / 50);
+          const yE = Math.round(element.coordinate.p1.y / 50);
+          if (xE === newCell.index.x && yE === newCell.index.y) charRemove.push({ char: "ENEMY", element: element });
+        })
+        // آیا دیواری در خط آتش انفجار قرار دارد
+        if (newCell.banDirs.includes("down")) {
+          const item = this.walls.find((element) => {
+            const x = element.coordinate.p1.x / 50;
+            const y = element.coordinate.p1.y / 50;
+            return (x === cell.index.x && y === cell.index.y + (i + 1) )
+          })
+          if (item) wallDestroy.push(item);
+          break;
+        }
+
+      }
+    }
+
+    // ======== Left Way:
+    if (!cell.banDirs.includes("left")) {
+      // مشخص کردن خط آتش انفجار بمبر
+      for (let i = 1; i < this.powerExplosion + 1; i++) {
+        const newCell = this.mapArr.find((element) => {
+          return (element.index.y === cell.index.y && element.index.x === cell.index.x - i);
+        });
+        fireArray.push(newCell);
+
+        // آیا بمبر من در آتش انفجار است
+      const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
+      const yB = Math.round(this.bomberMan.coordinate.p1.y / 50);
+      if (xB === newCell.index.x && yB === newCell.index.y) charRemove.push({char: "BOMBERMAN", element: this.bomberMan});
+        // آیا دشمنی در خط آتش انفجار قرار دارد
+      this.enemies.map((element) => {
+        const xE = Math.round(element.coordinate.p1.x / 50);
+        const yE = Math.round(element.coordinate.p1.y / 50);
+        if (xE === newCell.index.x && yE === newCell.index.y) charRemove.push({ char: "ENEMY", element: element });
+      })
+        // آیا دیواری در خط آتش انفجار بمب قرار دارد
+        if (newCell.banDirs.includes("left")) {
+          const item = this.walls.find((element) => {
+            const x = element.coordinate.p1.x / 50;
+            const y = element.coordinate.p1.y / 50;
+            return (y === cell.index.y && x === cell.index.x - (i + 1) )
+          })
+          if (item) wallDestroy.push(item);
+          break;
+        }
+
+      }
+    }
+    return { fireArray, wallDestroy, charRemove };
+  }
 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
