@@ -150,18 +150,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const staticBoom = document.querySelector("#static-map");
     const dynamicBoom = document.querySelector("#dynamic-map");
     const bombBoom = document.querySelector("#bomb-map");
-    const staticMapCtx = staticBoom.getContext("2d");
-    const dynamicMapCtx = dynamicBoom.getContext("2d");
-    const bombMapCtx = bombBoom.getContext("2d");
+    const maps = {};
+    maps.staticMap = staticBoom.getContext("2d");
+    maps.dynamicMap = dynamicBoom.getContext("2d");
+    maps.bombMap = bombBoom.getContext("2d");
 
     const creator = new Creator();
     const blocks = creator.blocks();
     const walls = creator.walls(26);
     const bombMan = creator.bombMan();
     const enemies = creator.enemies(5, [...blocks, ...walls]);
-    const map = new Map(blocks, walls, enemies, bombMan);
-    map.renderStaticItems(staticMapCtx);
-    map.renderDynamicItems(dynamicMapCtx);
+    const map = new Map(blocks, walls, enemies, bombMan, maps);
+    map.renderStaticItems();
+    map.renderDynamicItems();
 
     // ______________________________________________________ Listener:
 
@@ -181,13 +182,13 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keydown", (event) => {
       event.preventDefault();
       if (event.key === " ") {
-        map.createBomb(bombMapCtx);
+        map.createBomb();
       }
     })
 
     const interval = setInterval(() => {
       map.move();
-      map.renderDynamicItems(dynamicMapCtx);
+      map.renderDynamicItems();
     }, 75);
   };
 });

@@ -1,16 +1,28 @@
 import Bomb from "./bomb";
-
+class Cell {
+  constructor(index,banDirs) {
+    this.index = index;
+    this.banDirs = banDirs;
+  }
+};
 
 class Map {
-  constructor(blocks, walls, enemies, bomberMan) {
+  constructor(blocks, walls, enemies, bomberMan, maps) {
     this.blocks = blocks;
     this.walls = walls;
     this.enemies = enemies;
     this.bomberMan = bomberMan;
     this.bombs = [];
     this.powerExplosion = 3;
-    this.timeExplosion = 5;
+    this.timeExplosion = 35;
+    this.staticMap = maps.staticMap;
+    this.dynamicMap = maps.dynamicMap;
+    this.bombMap = maps.bombMap;
+    this.mapArr = [];
   }
+
+  //=============================================================================
+  //=============================================================================  Analysing:
 
   //=============================================================================
   //=============================================================================  Tracing:
@@ -57,35 +69,44 @@ class Map {
 
   //=============================================================================
   //=============================================================================  Rendering:
-  renderStaticItems(mapCtx) {
-    this.clearBoom(mapCtx);
+  renderStaticItems() {
+    this.clearBoom(this.staticMap);
     this.blocks.map((element) => {
-      this.fillTracer(mapCtx, { fill: "teal" }, element.coordinate);
+      this.fillTracer(this.staticMap, { fill: "teal" }, element.coordinate);
     });
     this.walls.map((element) => {
-      this.fillTracer(mapCtx, { fill: "brown" }, element.coordinate);
+      this.fillTracer(this.staticMap, { fill: "brown" }, element.coordinate);
     });
   }
   // +++++++++++++++++++++++++++
 
-  renderDynamicItems(mapCtx) {
-    this.clearBoom(mapCtx);
-    this.fillTracer(mapCtx, { fill: "black" }, this.bomberMan.coordinate);
+  renderDynamicItems() {
+    this.clearBoom(this.dynamicMap);
+    this.fillTracer(this.dynamicMap, { fill: "black" }, this.bomberMan.coordinate);
     this.enemies.map((element) => {
-      this.fillTracer(mapCtx, { fill: "red" }, element.coordinate);
+      this.fillTracer(this.dynamicMap, { fill: "red" }, element.coordinate);
     });
 
     if (this.bombs.length > 0) {
+      this.bombs.map((element, index) => {
+
+        if (element.remainTime > 0) {
+          element.remainTime--;
+        } else {
+        this.bombs.splice(index, 1);
+          this.renderBombs();
+        }
+      });
     }
   }
 
   renderBombs() {
-    this.clearBoom(this.bombs[0].ctx);
+    this.clearBoom(this.bombMap);
     this.bombs.map((element) => {
       const x = element.coordinate.p1.x;
       const y = element.coordinate.p1.y;
-      const ctx = element.ctx;
-      this.circleTracer(ctx, x, y, 50, "green");
+
+      this.circleTracer(this.bombMap, x, y, 50, "green");
 
     });
   }
@@ -94,7 +115,7 @@ class Map {
   //=============================================================================  Create Bomb:
 
 
-  createBomb(ctx) {
+  createBomb() {
     const bombManCoordinate = this.bomberMan.coordinate;
     const x = Math.floor(bombManCoordinate.p1.x / 50) * 50;
     const y = Math.floor(bombManCoordinate.p1.y / 50) * 50;
@@ -108,7 +129,7 @@ class Map {
         p3: {x: x + 50, y: y + 50},
         p4: {x: x, y: y + 50},
       }
-      this.bombs.push(new Bomb(coordinate, this.powerExplosion, this.timeExplosion, ctx));
+      this.bombs.push(new Bomb(coordinate, this.powerExplosion, this.timeExplosion));
     }
       this.renderBombs();
   };

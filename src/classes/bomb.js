@@ -1,9 +1,8 @@
 class Bomb {
-  constructor(coordinate, power, time, mapContext) {
+  constructor(coordinate, power, time) {
     this.coordinate = coordinate;
     this.powerExplosion = power;
     this.remainTime = time;
-    this.ctx = mapContext;
   }
 }
 
