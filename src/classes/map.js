@@ -112,8 +112,8 @@ class Map {
           element.remainTime--;
         } else {
           this.bombs.splice(index, 1);
-          this.handleExplosion(element);
           this.renderBombs();
+          this.handleExplosion(element);
         }
       });
     }
@@ -162,11 +162,12 @@ class Map {
     if (cell) {
       const fireArray = this.createFireArray(cell);
       console.log(fireArray);
+      this.explosion(fireArray);
     }
   };
 
   createFireArray(cell) {
-    const fireArray = [];
+    const fireWays = [];
     const wallDestroy = [];
     const charRemove = [];
 
@@ -178,7 +179,7 @@ class Map {
         const newCell = this.mapArr.find((element) => {
           return (element.index.x === cell.index.x && element.index.y === cell.index.y - i);
         });
-        fireArray.push(newCell);
+        fireWays.push(newCell);
 
 // آیا بمبر من در آتش انفجار است
         const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
@@ -212,7 +213,7 @@ class Map {
         const newCell = this.mapArr.find((element) => {
           return (element.index.y === cell.index.y && element.index.x === cell.index.x + i);
         });
-        fireArray.push(newCell);
+        fireWays.push(newCell);
 
         // آیا بمبر من در آتش انفجار است
         const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
@@ -246,7 +247,7 @@ class Map {
         const newCell = this.mapArr.find((element) => {
           return (element.index.x === cell.index.x && element.index.y === cell.index.y + i);
         });
-        fireArray.push(newCell);
+        fireWays.push(newCell);
 
         // آیا بمبر من در آتش انفجار است
         const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
@@ -279,7 +280,7 @@ class Map {
         const newCell = this.mapArr.find((element) => {
           return (element.index.y === cell.index.y && element.index.x === cell.index.x - i);
         });
-        fireArray.push(newCell);
+        fireWays.push(newCell);
 
         // آیا بمبر من در آتش انفجار است
       const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
@@ -304,9 +305,65 @@ class Map {
 
       }
     }
-    return { fireArray, wallDestroy, charRemove };
+    return { fireWays, wallDestroy, charRemove };
   }
 
+  // ========================= Explosion:
+  explosion(fireArray) {
+    // ===== Fire Explosion:
+    const { fireWays, wallDestroy, charRemove } = fireArray;
+    fireWays.map((element) => {
+      const x = element.index.x * 50;
+      const y = element.index.y * 50;
+      const coordinates = {
+        p1: {x: x, y: y},
+        p2: {x: x + 50, y: y},
+        p3: {x: x + 50, y: y + 50},
+        p4: {x: x, y: y + 50},
+      };
+
+      this.fillTracer(this.bombMap, { fill: "orange" }, coordinates);
+    });
+
+    setTimeout(() => {
+      this.renderBombs();
+      this.renderStaticItems();
+    }, 900);
+
+    // ===== Remove Items:
+    wallDestroy.map((element) => {
+      const indexItem = this.walls.findIndex((item) => {
+        return item.coordinate.p1.x === element.coordinate.p1.x && item.coordinate.p1.y === element.coordinate.p1.y;
+      });
+      if (indexItem !== -1) {
+        this.walls.splice(indexItem, 1);
+      }
+    });
+
+    // ===== Remove Characters:
+    charRemove.map((element) => {
+      if (element.char === "BOMBERMAN") {
+        if (this.bomberMan.chance > 1) this.bomberMan.chance--;
+        else this.youLose();
+
+      } else if (element.char === "ENEMY") {
+        const item = element.element;
+        this.enemies = this.enemies.filter((member) => {
+          return !(member.coordinate.p1.x === item.coordinate.p1.x && member.coordinate.p1.y === item.coordinate.p1.y)
+        });
+      }
+    });
+    if (this.enemies.length === 0) this.youWin();
+
+  };
+
+  youLose() {
+    console.log("you lose.  :((");
+  };
+
+  youWin() {
+    console.log("you win.  :))");
+  }
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Move Mechanism:
