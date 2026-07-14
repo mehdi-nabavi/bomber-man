@@ -25,6 +25,7 @@ class Map {
   //=============================================================================
   //=============================================================================  Analysing:
   analyseMap() {
+    this.mapArr = [];
     for (let x = 0; x < 13; x++) {
       for (let y = 0; y < 13; y++) {
         const px = x * 50;
@@ -166,10 +167,104 @@ class Map {
     }
   };
 
+
+  indexBuilder(item) {
+    const xP1Cell = item.cell.index.x * 50;
+    const yP1Cell = item.cell.index.y * 50;
+    const cellCoor = {
+      p1: { x: xP1Cell, y: yP1Cell },
+      p2: { x: xP1Cell + 50, y: yP1Cell },
+      p3: { x: xP1Cell + 50, y: yP1Cell + 50 },
+      p4: { x: xP1Cell, y: yP1Cell + 50 },
+    };
+
+    const charCoor = item.element.coordinate;
+
+      const isInCell = {
+        x: false,
+        y: false,
+        result: false,
+      }
+
+    if (item.dir === "up") {
+
+      if ((charCoor.p3.x <= cellCoor.p3.x && charCoor.p3.x > cellCoor.p4.x) ||
+        (charCoor.p4.x > cellCoor.p1.x && charCoor.p4.x < cellCoor.p2.x)) {
+        isInCell.x = true;
+        }
+      if (charCoor.p4.y < cellCoor.p4.y && charCoor.p4.y >= cellCoor.p1.y) {
+        isInCell.y = true;
+      }
+
+    } else if (item.dir === "right") {
+
+      if ((charCoor.p4.y <= cellCoor.p4.y && charCoor.p4.y > cellCoor.p1.y) ||
+        (charCoor.p1.y > cellCoor.p1.y && charCoor.p1.y < cellCoor.p3.y)) {
+        isInCell.y = true;
+        }
+      if (charCoor.p1.x >= cellCoor.p1.x && charCoor.p1.x < cellCoor.p2.x) {
+        isInCell.x = true;
+      }
+
+    } else if (item.dir === "down") {
+
+      if ((charCoor.p2.x <= cellCoor.p2.x && charCoor.p2.x > cellCoor.p1.x) ||
+        (charCoor.p1.x > cellCoor.p1.x && charCoor.p1.x < cellCoor.p2.x)) {
+        isInCell.x = true;
+        }
+      if (charCoor.p1.y < cellCoor.p4.y && charCoor.p1.y >= cellCoor.p1.y) {
+        isInCell.y = true;
+      }
+
+    } else if (item.dir === "left") {
+
+      if ((charCoor.p3.y <= cellCoor.p3.y && charCoor.p3.y > cellCoor.p2.y) ||
+        (charCoor.p2.y > cellCoor.p2.y && charCoor.p2.y < cellCoor.p3.y)) {
+        isInCell.y = true;
+        }
+      if (charCoor.p2.x > cellCoor.p1.x && charCoor.p2.x <= cellCoor.p2.x) {
+        isInCell.x = true;
+      }
+
+    }
+    isInCell.result = isInCell.x && isInCell.y;
+    return isInCell
+  }
+
   createFireArray(cell) {
     const fireWays = [];
     const wallDestroy = [];
     const charRemove = [];
+
+    fireWays.push(cell);
+
+    //  بررسی سلول مربوط به خود بمب
+    const dirs = { up: "up", right: "right", down: "down", left: "left" };
+    for (let key in dirs) {
+    const isBombInCell = this.indexBuilder({ element: this.bomberMan, cell: cell, dir: dirs[key] });
+      if (isBombInCell.result) {
+        charRemove.push({ char: "BOMBERMAN", element: this.bomberMan });
+        break;
+      }
+    }
+    for (let key in dirs) {
+      let enemyEl = [];
+    this.enemies.map((element) => {
+      const isEnInCell = this.indexBuilder({ element: element, cell: cell, dir: dirs[key] });
+      if (isEnInCell.result) {
+        enemyEl.push(element);
+      }
+
+    });
+      if (enemyEl.length > 0) {
+        enemyEl.map((element) => {
+          charRemove.push({ char: "ENEMY", element: element });
+
+        })
+      }
+    }
+
+
 
     // ======== Up Way:
     if (!cell.banDirs.includes("up")) {
@@ -182,14 +277,14 @@ class Map {
         fireWays.push(newCell);
 
 // آیا بمبر من در آتش انفجار است
-        const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
-        const yB = Math.round(this.bomberMan.coordinate.p1.y / 50);
-        if (xB === newCell.index.x && yB === newCell.index.y) charRemove.push({char: "BOMBERMAN", element: this.bomberMan});
+        const isInCell = this.indexBuilder({ element: this.bomberMan, cell: newCell, dir: "up" });
+        if (isInCell.result) charRemove.push({ char: "BOMBERMAN", element: this.bomberMan });
+
 // آیا دشمنی در خط آتش انفجار قرار دارد
         this.enemies.map((element) => {
-          const xE = Math.round(element.coordinate.p1.x / 50);
-          const yE = Math.round(element.coordinate.p1.y / 50);
-          if (xE === newCell.index.x && yE === newCell.index.y) charRemove.push({ char: "ENEMY", element: element });
+          const isEnInCell = this.indexBuilder({ element: element, cell: newCell, dir: "up" });
+          if (isEnInCell.result) charRemove.push({ char: "ENEMY", element: element });
+
         })
 // آیا دیواری در خط آتش انفجار قرار دارد
         if (newCell.banDirs.includes("up")) {
@@ -203,6 +298,17 @@ class Map {
         }
 
       }
+      // دیوار بالایی چسبیده به بمب
+    } else if(cell.index.y > 0) {
+      const newCell = this.mapArr.find((element) => {
+        return (element.index.x === cell.index.x && element.index.y === cell.index.y - 1);
+      });
+      const item = this.walls.find((element) => {
+        const x = element.coordinate.p1.x / 50;
+        const y = element.coordinate.p1.y / 50;
+        return (x === newCell.index.x && y === newCell.index.y);
+      })
+      if (item) wallDestroy.push(item);
     }
 
     // ======== Right Way:
@@ -216,14 +322,13 @@ class Map {
         fireWays.push(newCell);
 
         // آیا بمبر من در آتش انفجار است
-        const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
-        const yB = Math.round(this.bomberMan.coordinate.p1.y / 50);
-        if (xB === newCell.index.x && yB === newCell.index.y) charRemove.push({char: "BOMBERMAN", element: this.bomberMan});
+        const isInCell = this.indexBuilder({ element: this.bomberMan, cell: newCell, dir: "right" });
+        if (isInCell.result) charRemove.push({ char: "BOMBERMAN", element: this.bomberMan });
+
         // آیا دشمنی در خط آتش انفجار قرار دارد
         this.enemies.map((element) => {
-          const xE = Math.round(element.coordinate.p1.x / 50);
-          const yE = Math.round(element.coordinate.p1.y / 50);
-          if (xE === newCell.index.x && yE === newCell.index.y) charRemove.push({ char: "ENEMY", element: element });
+          const isEnInCell = this.indexBuilder({ element: element, cell: newCell, dir: "right" });
+          if (isEnInCell.result) charRemove.push({ char: "ENEMY", element: element });
         })
         // آیا دیواری در خط آتش انفجار قرار دارد
         if (newCell.banDirs.includes("right")) {
@@ -237,6 +342,17 @@ class Map {
         }
 
       }
+      // دیوار چسبیده به سمت راست بمب
+    } else if(cell.index.x < 12) {
+      const newCell = this.mapArr.find((element) => {
+        return (element.index.y === cell.index.y && element.index.x === cell.index.x + 1);
+      });
+      const item = this.walls.find((element) => {
+        const x = element.coordinate.p1.x / 50;
+        const y = element.coordinate.p1.y / 50;
+        return (x === newCell.index.x && y === newCell.index.y);
+      })
+      if (item) wallDestroy.push(item);
     }
 
     // ======== Down Way:
@@ -250,14 +366,14 @@ class Map {
         fireWays.push(newCell);
 
         // آیا بمبر من در آتش انفجار است
-        const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
-        const yB = Math.round(this.bomberMan.coordinate.p1.y / 50);
-        if (xB === newCell.index.x && yB === newCell.index.y) charRemove.push({char: "BOMBERMAN", element: this.bomberMan});
+        const isInCell = this.indexBuilder({ element: this.bomberMan, cell: newCell, dir: "down" });
+        if (isInCell.result) charRemove.push({ char: "BOMBERMAN", element: this.bomberMan });
+
         // آیا دشمنی در خط آتش انفجار قرار دارد
         this.enemies.map((element) => {
-          const xE = Math.round(element.coordinate.p1.x / 50);
-          const yE = Math.round(element.coordinate.p1.y / 50);
-          if (xE === newCell.index.x && yE === newCell.index.y) charRemove.push({ char: "ENEMY", element: element });
+          const isEnInCell = this.indexBuilder({ element: element, cell: newCell, dir: "down" });
+          if (isEnInCell.result) charRemove.push({ char: "ENEMY", element: element });
+
         })
         // آیا دیواری در خط آتش انفجار قرار دارد
         if (newCell.banDirs.includes("down")) {
@@ -271,10 +387,22 @@ class Map {
         }
 
       }
+      // دیوار چسبیده به پایین بمب
+    } else if(cell.index.y < 12) {
+      const newCell = this.mapArr.find((element) => {
+        return (element.index.x === cell.index.x && element.index.y === cell.index.y + 1);
+      });
+      const item = this.walls.find((element) => {
+        const x = element.coordinate.p1.x / 50;
+        const y = element.coordinate.p1.y / 50;
+        return (x === newCell.index.x && y === newCell.index.y);
+      })
+      if (item) wallDestroy.push(item);
     }
 
     // ======== Left Way:
     if (!cell.banDirs.includes("left")) {
+
       // مشخص کردن خط آتش انفجار بمبر
       for (let i = 1; i < this.powerExplosion + 1; i++) {
         const newCell = this.mapArr.find((element) => {
@@ -283,14 +411,13 @@ class Map {
         fireWays.push(newCell);
 
         // آیا بمبر من در آتش انفجار است
-      const xB = Math.round(this.bomberMan.coordinate.p1.x / 50);
-      const yB = Math.round(this.bomberMan.coordinate.p1.y / 50);
-      if (xB === newCell.index.x && yB === newCell.index.y) charRemove.push({char: "BOMBERMAN", element: this.bomberMan});
+        const isInCell = this.indexBuilder({ element: this.bomberMan, cell: newCell, dir: "left" });
+        if (isInCell.result) charRemove.push({ char: "BOMBERMAN", element: this.bomberMan });
+
         // آیا دشمنی در خط آتش انفجار قرار دارد
       this.enemies.map((element) => {
-        const xE = Math.round(element.coordinate.p1.x / 50);
-        const yE = Math.round(element.coordinate.p1.y / 50);
-        if (xE === newCell.index.x && yE === newCell.index.y) charRemove.push({ char: "ENEMY", element: element });
+        const isEnInCell = this.indexBuilder({ element: element, cell: newCell, dir: "down" });
+        if (isEnInCell.result) charRemove.push({ char: "ENEMY", element: element });
       })
         // آیا دیواری در خط آتش انفجار بمب قرار دارد
         if (newCell.banDirs.includes("left")) {
@@ -304,7 +431,19 @@ class Map {
         }
 
       }
+      // دیوار چسبیده به سمت چپ بمبر
+    } else if(cell.index.x > 0) {
+      const newCell = this.mapArr.find((element) => {
+        return (element.index.y === cell.index.y && element.index.x === cell.index.x - 1);
+      });
+      const item = this.walls.find((element) => {
+        const x = element.coordinate.p1.x / 50;
+        const y = element.coordinate.p1.y / 50;
+        return (x === newCell.index.x && y === newCell.index.y);
+      })
+      if (item) wallDestroy.push(item);
     }
+
     return { fireWays, wallDestroy, charRemove };
   }
 
@@ -337,6 +476,7 @@ class Map {
       });
       if (indexItem !== -1) {
         this.walls.splice(indexItem, 1);
+        this.analyseMap();
       }
     });
 
@@ -354,7 +494,6 @@ class Map {
       }
     });
     if (this.enemies.length === 0) this.youWin();
-
   };
 
   youLose() {
