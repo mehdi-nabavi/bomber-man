@@ -8,7 +8,7 @@ class Cell {
 };
 
 class Map {
-  constructor(blocks, walls, enemies, bomberMan, maps) {
+  constructor(blocks, walls, enemies, bomberMan, maps, monitorDOM) {
     this.blocks = blocks;
     this.walls = walls;
     this.enemies = enemies;
@@ -20,6 +20,7 @@ class Map {
     this.dynamicMap = maps.dynamicMap;
     this.bombMap = maps.bombMap;
     this.mapArr = [];
+    this.monitorDOM = monitorDOM;
   }
 
   //=============================================================================
@@ -494,6 +495,7 @@ class Map {
       }
     });
     if (this.enemies.length === 0) this.youWin();
+    this.renderMonitorDOM();
   };
 
   youLose() {
@@ -712,6 +714,17 @@ class Map {
   // =============================================================================
   // =============================================================================
   // =============================================================================
+  renderMonitorDOM() {
+    this.monitorDOM.innerHTML = "";
+    const bChanceEl = document.createElement("p");
+    bChanceEl.textContent = `Bomber Man Life: ${this.bomberMan.chance}`;
+
+    const eNumEl = document.createElement("p");
+    eNumEl.textContent = `Number of Enemy: ${this.enemies.length}`;
+
+    this.monitorDOM.appendChild(bChanceEl);
+    this.monitorDOM.appendChild(eNumEl);
+  };
 }
 
 export default Map;

@@ -4,7 +4,6 @@ import Enemy from "./classes/enemy";
 import Wall from "./classes/wall";
 import Block from "./classes/block";
 
-
 // +++++++++++++++++++++++++
 class Creator {
   // ===============
@@ -155,12 +154,13 @@ document.addEventListener("DOMContentLoaded", () => {
     maps.dynamicMap = dynamicBoom.getContext("2d");
     maps.bombMap = bombBoom.getContext("2d");
 
+    const monitorEl = document.querySelector("#monitor");
     const creator = new Creator();
     const blocks = creator.blocks();
     const walls = creator.walls(26);
     const bombMan = creator.bombMan();
     const enemies = creator.enemies(5, [...blocks, ...walls]);
-    const map = new Map(blocks, walls, enemies, bombMan, maps);
+    const map = new Map(blocks, walls, enemies, bombMan, maps, monitorEl);
     map.renderStaticItems();
     map.renderDynamicItems();
 
@@ -185,11 +185,12 @@ document.addEventListener("DOMContentLoaded", () => {
         map.createBomb();
       }
     })
-
+    map.renderMonitorDOM();
     map.analyseMap();
     const interval = setInterval(() => {
       map.move();
       map.renderDynamicItems();
+
     }, 75);
   };
 });
