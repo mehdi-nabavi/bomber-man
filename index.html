@@ -7,59 +7,76 @@
         <title>bomber-man</title>
     </head>
     <body
-        class="w-full min-h-screen mt-2 bg-slate-900 flex flex-row justify-center items-center"
+        class="w-full min-h-screen py-5 bg-slate-900 relative"
     >
-        <div
-            id="app"
-            class="w-250 h-250 flex flex-col justify-around items-center bg-slate-950"
-        >
-            <header
-                class="w-10/12 h-40 flex flex-row justify-around items-center bg-stone-900 rounded-4xl"
-            >
-                <div id="monitor" class="w-48 h-32 bg-amber-100 rounded-lg border-4 border-teal-900 flex flex-col justify-start items-around p-2 text-sm"></div>
-                <h1 class="w-auto h-auto text-amber-50 text-5xl font-bold">
-                    Bomber Man
-                </h1>
-                <div
-                    class="w-/auto h-38 flex flex-col justify-around items-center"
-                >
-                    <button
-                        id="start-btn"
-                        class="w-36 h-14 rounded-lg bg-teal-950 hover:bg-teal-900 hover:cursor-pointer text-amber-100 transition-colors duration-200"
-                    >
-                        Start
-                    </button>
-                    <button
-                        id="stop-btn"
-                        class="w-36 h-14 rounded-lg bg-red-500 hover:bg-red-400 hover:cursor-pointer text-amber-100 transition-colors duration-200"
-                    >
-                        Stop
-                    </button>
-                </div>
-            </header>
+        <div id="game-container" class="w-full h-full flex flex-row justify-center items-center absolute right-0 top-0 z-0">
 
-            <main
-                class="w-200 h-200 relative bg-gray-900 rounded-4xl flex flex-row justify-center items-center"
+            <div
+                id="app"
+                class="w-250 h-250 flex flex-col justify-around items-center bg-slate-950"
             >
-                <canvas
-                    id="static-map"
-                    width="650px"
-                    height="650px"
-                    class="bg-amber-50 border-4 border-orange-800 rounded-lg absolute z-10"
-                ></canvas>
-                <canvas
-                    id="dynamic-map"
-                    width="650px"
-                    height="650px"
-                    class="bg-transparent border-4 border-orange-800 rounded-lg absolute z-20"
-                ></canvas>
-                <canvas
-                    id="bomb-map"
-                    width="650px"
-                    height="650px"
-                    class="bg-transparent border-4 border-orange-800 rounded-lg absolute z-30"
-                ></canvas>
-            </main>
+                <header
+                    class="w-10/12 h-40 flex flex-row justify-around items-center bg-stone-900 rounded-4xl"
+                >
+                    <div id="monitor" class="w-48 h-32 bg-amber-100 rounded-lg border-4 border-teal-900 flex flex-col justify-start items-around p-2 text-sm"></div>
+                    <h1 class="w-auto h-auto text-amber-50 text-5xl font-bold">
+                        Bomber Man
+                    </h1>
+                    <div
+                        class="w-/auto h-38 flex flex-col justify-around items-center"
+                    >
+                        <button
+                            id="start-btn"
+                            class="w-36 h-14 rounded-lg bg-teal-950 hover:bg-teal-900 hover:cursor-pointer text-amber-100 transition-colors duration-200"
+                        >
+                            Start
+                        </button>
+                        <button
+                            id="stop-btn"
+                            class="w-36 h-14 rounded-lg bg-red-500 hover:bg-red-400 hover:cursor-pointer text-amber-100 transition-colors duration-200"
+                        >
+                            End
+                        </button>
+                    </div>
+                </header>
+
+                <main
+                    class="w-200 h-200 relative bg-gray-900 rounded-4xl flex flex-row justify-center items-center"
+                >
+                    <canvas
+                        id="static-map"
+                        width="650px"
+                        height="650px"
+                        class="bg-amber-50 border-4 border-orange-800 rounded-lg absolute z-10"
+                    ></canvas>
+                    <canvas
+                        id="dynamic-map"
+                        width="650px"
+                        height="650px"
+                        class="bg-transparent border-4 border-orange-800 rounded-lg absolute z-20"
+                    ></canvas>
+                    <canvas
+                        id="bomb-map"
+                        width="650px"
+                        height="650px"
+                        class="bg-transparent border-4 border-orange-800 rounded-lg absolute z-30"
+                    ></canvas>
+                </main>
+            </div>
+        <div id="message-container" class="w-full h-full absolute z-50 right-0 top-0 hidden bg-black">
+            <p
+                id="message-content"
+                class="w-2xl h-80 rounded-xl bg-amber-100 border-4font-bold text-5xl hidden">
+                    <span id="message-text">You Lose</span>
+                    <button id="try-again" class="w-36 h-14 rounded-lg bg-teal-950 text-white text-lg hover:bg-teal-900 hover:cursor-pointer">Play Again</button>
+            </p>
+            <p
+                id="win-message"
+                class="w-2xl h-80 rounded-xl bg-amber-100 border-4 font-bold text-5xl hidden">
+                    <span>You Win</span>
+                    <button class="w-36 h-14 rounded-lg bg-teal-950 text-white text-lg hover:bg-teal-900 hover:cursor-pointer try-again">Play Again</button>
+            </p>
+        </div>
         </div>
         <script type="module" src="/src/main.js"></script>
     </body>

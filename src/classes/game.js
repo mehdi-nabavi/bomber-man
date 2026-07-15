@@ -7,8 +7,8 @@ class Cell {
   }
 };
 
-class Map {
-  constructor(blocks, walls, enemies, bomberMan, maps, monitorDOM) {
+class Game {
+  constructor(blocks, walls, enemies, bomberMan, maps, monitorDOM, messageEls) {
     this.blocks = blocks;
     this.walls = walls;
     this.enemies = enemies;
@@ -21,6 +21,7 @@ class Map {
     this.bombMap = maps.bombMap;
     this.mapArr = [];
     this.monitorDOM = monitorDOM;
+    this.messageEls = messageEls;
   }
 
   //=============================================================================
@@ -101,24 +102,24 @@ class Map {
   // +++++++++++++++++++++++++++
 
   renderDynamicItems() {
-    this.clearBoom(this.dynamicMap);
-    this.fillTracer(this.dynamicMap, { fill: "black" }, this.bomberMan.coordinate);
-    this.enemies.map((element) => {
-      this.fillTracer(this.dynamicMap, { fill: "red" }, element.coordinate);
-    });
-
-    if (this.bombs.length > 0) {
-      this.bombs.map((element, index) => {
-
-        if (element.remainTime > 0) {
-          element.remainTime--;
-        } else {
-          this.bombs.splice(index, 1);
-          this.renderBombs();
-          this.handleExplosion(element);
-        }
+      this.clearBoom(this.dynamicMap);
+      this.fillTracer(this.dynamicMap, { fill: "black" }, this.bomberMan.coordinate);
+      this.enemies.map((element) => {
+        this.fillTracer(this.dynamicMap, { fill: "red" }, element.coordinate);
       });
-    }
+
+      if (this.bombs.length > 0) {
+        this.bombs.map((element, index) => {
+
+          if (element.remainTime > 0) {
+            element.remainTime--;
+          } else {
+            this.bombs.splice(index, 1);
+            this.renderBombs();
+            this.handleExplosion(element);
+          }
+        });
+      }
   }
 
   renderBombs() {
@@ -499,12 +500,27 @@ class Map {
   };
 
   youLose() {
-    console.log("you lose.  :((");
+    this.messageEls.messageContainer.classList.remove("hidden");
+    this.messageEls.messageContainer.classList.add("flex", "flex-row", "justify-center", "items-center");
+
+    this.messageEls.messageContent.classList.remove("hidden");
+    this.messageEls.messageContent.classList.add("flex", "flex-col", "justify-around", "items-center", "border-orage-600", "text-red-600");
+
+    this.messageEls.messageText.textContent = "You Lose";
+
+
   };
 
   youWin() {
-    console.log("you win.  :))");
-  }
+    this.messageEls.messageContainer.classList.remove("hidden");
+    this.messageEls.messageContainer.classList.add("flex", "flex-row", "justify-center", "items-center");
+
+    this.messageEls.messageContent.classList.remove("hidden");
+    this.messageEls.messageContent.classList.add("flex", "flex-col", "justify-around", "items-center", "border-lime-600", "text-teal-800");
+
+    this.messageEls.messageText.textContent = "You Win";
+
+  };
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Move Mechanism:
@@ -715,16 +731,19 @@ class Map {
   // =============================================================================
   // =============================================================================
   renderMonitorDOM() {
-    this.monitorDOM.innerHTML = "";
-    const bChanceEl = document.createElement("p");
-    bChanceEl.textContent = `Bomber Man Life: ${this.bomberMan.chance}`;
 
-    const eNumEl = document.createElement("p");
-    eNumEl.textContent = `Number of Enemy: ${this.enemies.length}`;
+      this.monitorDOM.innerHTML = "";
+      const bChanceEl = document.createElement("p");
+      bChanceEl.textContent = `Bomber Man Life: ${this.bomberMan.chance}`;
 
-    this.monitorDOM.appendChild(bChanceEl);
-    this.monitorDOM.appendChild(eNumEl);
+      const eNumEl = document.createElement("p");
+      eNumEl.textContent = `Number of Enemy: ${this.enemies.length}`;
+
+      this.monitorDOM.appendChild(bChanceEl);
+      this.monitorDOM.appendChild(eNumEl);
+
+
   };
 }
 
-export default Map;
+export default Game;

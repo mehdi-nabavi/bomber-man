@@ -1,4 +1,4 @@
-import Map from "./classes/map";
+import Game from "./classes/game";
 import BomberMan from "./classes/bomberMan";
 import Enemy from "./classes/enemy";
 import Wall from "./classes/wall";
@@ -129,23 +129,52 @@ document.addEventListener("DOMContentLoaded", () => {
   const startBtn = document.querySelector("#start-btn");
   const stopBtn = document.querySelector("#stop-btn");
 
-  const startGameHandler = () => {
-    stopBtn.addEventListener("click", stopGameHandler);
-    startBtn.removeEventListener("click", startGameHandler);
-    console.log("Start Game");
-    playGame();
+  const monitorEl = document.querySelector("#monitor");
+  const messageEls = {
+    messageContainer: document.querySelector("#message-container"),
+    messageContent: document.querySelector("#message-content"),
+    messageText: document.querySelector("#message-text"),
   };
 
-  const stopGameHandler = () => {
-    startBtn.addEventListener("click", startGameHandler);
-    stopBtn.removeEventListener("click", stopGameHandler);
-    console.log("Stop Game");
+  const tryAgainBtn = document.querySelector("#try-again");
+
+
+  const startGameHandler = () => {
+    if (interval === null) {
+      console.log("Start Game");
+      messageEls.messageContainer.classList.remove("flex", "flex-row", "justify-center", "items-center");
+      messageEls.messageContainer.classList.add("hidden");
+
+      messageEls.messageContent.classList.remove("flex", "flex-row", "justify-center", "items-center");
+      messageEls.messageContent.classList.add("hidden");
+      playGame();
+    }
   };
+
+  let game = null;
+  let interval = null;
 
   startBtn.addEventListener("click", startGameHandler);
 
 
+
+  tryAgainBtn.addEventListener("click", () => {
+    if (interval) clearInterval(interval);
+    messageEls.messageContainer.classList.remove("flex", "flex-row", "justify-center", "items-center");
+    messageEls.messageContainer.classList.add("hidden");
+
+    messageEls.messageContent.classList.remove("flex", "flex-col", "justify-around", "items-center");
+    messageEls.messageContent.classList.add("hidden");
+
+    playGame();
+  });
+
+
+
+
   const playGame = () => {
+    game = null;
+
     const staticBoom = document.querySelector("#static-map");
     const dynamicBoom = document.querySelector("#dynamic-map");
     const bombBoom = document.querySelector("#bomb-map");
@@ -154,43 +183,50 @@ document.addEventListener("DOMContentLoaded", () => {
     maps.dynamicMap = dynamicBoom.getContext("2d");
     maps.bombMap = bombBoom.getContext("2d");
 
-    const monitorEl = document.querySelector("#monitor");
+
     const creator = new Creator();
     const blocks = creator.blocks();
     const walls = creator.walls(26);
     const bombMan = creator.bombMan();
     const enemies = creator.enemies(5, [...blocks, ...walls]);
-    const map = new Map(blocks, walls, enemies, bombMan, maps, monitorEl);
-    map.renderStaticItems();
-    map.renderDynamicItems();
+    game = new Game(blocks, walls, enemies, bombMan, maps, monitorEl, messageEls);
+    game.renderStaticItems();
+    game.renderDynamicItems();
 
     // ______________________________________________________ Listener:
 
+
     document.addEventListener("keyup", (event) => {
       event.preventDefault();
-      map.bomberMan.direction = "";
+      game.bomberMan.direction = "";
     });
 
     document.addEventListener("keydown", (event) => {
       event.preventDefault();
-      if (event.key === "ArrowUp") map.bomberMan.direction = "up";
-      if (event.key === "ArrowRight") map.bomberMan.direction = "right";
-      if (event.key === "ArrowDown") map.bomberMan.direction = "down";
-      if (event.key === "ArrowLeft") map.bomberMan.direction = "left";
+      if (event.key === "ArrowUp") game.bomberMan.direction = "up";
+      if (event.key === "ArrowRight") game.bomberMan.direction = "right";
+      if (event.key === "ArrowDown") game.bomberMan.direction = "down";
+      if (event.key === "ArrowLeft") game.bomberMan.direction = "left";
     });
 
     document.addEventListener("keydown", (event) => {
       event.preventDefault();
       if (event.key === " ") {
-        map.createBomb();
+        game.createBomb();
       }
     })
-    map.renderMonitorDOM();
-    map.analyseMap();
-    const interval = setInterval(() => {
-      map.move();
-      map.renderDynamicItems();
-
+    game.renderMonitorDOM();
+    game.analyseMap();
+    interval = setInterval(() => {
+      game.move();
+      game.renderDynamicItems();
     }, 75);
+
+    stopBtn.addEventListener("click", () => {
+      clearInterval(interval);
+      interval = null;
+      game = null;
+
+    });
   };
 });
