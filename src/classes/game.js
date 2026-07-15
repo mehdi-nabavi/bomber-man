@@ -164,7 +164,7 @@ class Game {
     const cell = this.mapArr.find((element) => element.index.x === x && element.index.y === y);
     if (cell) {
       const fireArray = this.createFireArray(cell);
-      console.log(fireArray);
+      // console.log(fireArray);
       this.explosion(fireArray);
     }
   };
