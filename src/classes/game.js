@@ -504,7 +504,7 @@ class Game {
     this.messageEls.messageContainer.classList.add("flex", "flex-row", "justify-center", "items-center");
 
     this.messageEls.messageContent.classList.remove("hidden");
-    this.messageEls.messageContent.classList.add("flex", "flex-col", "justify-around", "items-center", "border-orage-600", "text-red-600");
+    this.messageEls.messageContent.classList.add("flex", "flex-col", "justify-around", "items-center", "border-orange-600", "text-red-600");
 
     this.messageEls.messageText.textContent = "You Lose";
 
@@ -524,12 +524,79 @@ class Game {
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Move Mechanism:
+  checkAccidentByBombMan(enemy) {
+    const bomb = this.bomberMan.coordinate;
+    const enemi = enemy.coordinate;
+
+
+    // check UP: دشمن از پایین به بمبرمن میرسد
+    if ((bomb.p3.x <= enemi.p2.x && bomb.p3.x > enemi.p1.x ||
+      bomb.p4.x >= enemi.p1.x && bomb.p4.x < enemi.p2.x) &&
+   ( enemi.p1.y >= bomb.p4.y && enemi.p1.y < bomb.p1.y)) {
+      if (this.bomberMan.chance > 1) {
+      this.bomberMan.chance--;
+        this.bomberMan.coordinate = {
+          p1: { x: 0, y: 0 },
+          p2: { x: 50, y: 0 },
+          p3: { x: 50, y: 50 },
+          p4: { x: 0, y: 50 },
+        };
+        this.renderMonitorDOM();
+      }
+      else this.youLose();
+
+      // check Right: دشمن از سمت راست به بمبرمن میرسد
+    } else if ((bomb.p2.y < enemi.p4.y && bomb.p2.y >= enemi.p1.y ||
+      bomb.p3.y <= enemi.p4.y && bomb.p3.y > enemi.p1.y) &&
+    (enemi.p1.x < bomb.p2.x && enemi.p1.x >= bomb.p1.x)) {
+      if (this.bomberMan.chance > 1) {
+      this.bomberMan.chance--;
+        this.bomberMan.coordinate = {
+          p1: { x: 0, y: 0 },
+          p2: { x: 50, y: 0 },
+          p3: { x: 50, y: 50 },
+          p4: { x: 0, y: 50 },
+        };
+        this.renderMonitorDOM();
+      }
+      else this.youLose();
+
+      // check Down:دشمن از بالا به بمبرمن میرسد
+    } else if ((bomb.p2.x > enemi.p4.x && bomb.p2.x <= enemi.p3.x ||
+      bomb.p1.x >= enemi.p4.x && bomb.p1.x < enemi.p3.x) && (
+      enemi.p4.y >= bomb.p1.y && enemi.p4.y < bomb.p4.y)) {
+      if (this.bomberMan.chance > 1) {
+      this.bomberMan.chance--;
+        this.bomberMan.coordinate = {
+          p1: { x: 0, y: 0 },
+          p2: { x: 50, y: 0 },
+          p3: { x: 50, y: 50 },
+          p4: { x: 0, y: 50 },
+        };
+        this.renderMonitorDOM();
+      } else this.youLose();
+
+      // check Left: دشمن از چپ با بمبرمن میرسد
+    } else if ((bomb.p1.y < enemi.p3.y && bomb.p1.y >= enemi.p2.y ||
+      bomb.p4.y <= enemi.p3.y && bomb.p4.y > enemi.p2.y) && (
+      enemi.p2.x >= bomb.p1.x && enemi.p2.x < bomb.p2.x)) {
+      if (this.bomberMan.chance > 1) {
+      this.bomberMan.chance--;
+        this.bomberMan.coordinate = {
+          p1: { x: 0, y: 0 },
+          p2: { x: 50, y: 0 },
+          p3: { x: 50, y: 50 },
+          p4: { x: 0, y: 50 },
+        };
+        this.renderMonitorDOM();
+      } else this.youLose();
+    }
+  }
 
   move() {
     this.enemies.map((element) => {
       this.isBan(element);
-
-      // debugger;
+      this.checkAccidentByBombMan(element);
       if (!element.banDirs.includes(element.direction)) {
         this.beMove(element, 5);
       } else {
