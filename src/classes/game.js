@@ -485,8 +485,16 @@ class Game {
     // ===== Remove Characters:
     charRemove.map((element) => {
       if (element.char === "BOMBERMAN") {
-        if (this.bomberMan.chance > 1) this.bomberMan.chance--;
-        else this.youLose();
+        if (this.bomberMan.chance > 1) {
+        this.bomberMan.chance--;
+          this.bomberMan.coordinate = {
+            p1: { x: 0, y: 0 },
+            p2: { x: 50, y: 0 },
+            p3: { x: 50, y: 50 },
+            p4: { x: 0, y: 50 },
+          };
+
+        } else this.youLose();
 
       } else if (element.char === "ENEMY") {
         const item = element.element;
