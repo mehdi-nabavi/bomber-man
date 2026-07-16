@@ -2,9 +2,10 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ['main'] # اسم برنچ اصلی شما (که الان main است)
+    branches: ['main']
   workflow_dispatch:
 
+# این بخش جدید، دسترسی‌های مورد نیاز برای فعال‌سازی Pages را می‌دهد
 permissions:
   contents: read
   pages: write
@@ -24,10 +25,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # نسخه Node را به 24 به‌روز می‌کنیم
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -38,6 +40,13 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
+
+      # این مرحله جدید، Pages را فعال می‌کند
+      - name: Enable GitHub Pages
+        uses: actions/enable-pages@v1
+        with:
+          build_type: 'legacy'
+          namespace: 'mehdi-nabavi/bomber-man'
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
